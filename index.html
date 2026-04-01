@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestros 3 Meses</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Handlee&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffdee9;
+            --accent-color: #ff4d6d;
+            --infinity-color: #f77f9c;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: 'Press Start 2P', cursive;
+            background-color: var(--bg-color);
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        #canvas {
+            width: 100vw; height: 100vh;
+            max-width: 400px;
+            position: relative;
+            background: #ffe5ec;
+            border: 8px solid #333;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* CORAZONES PIXELART */
+        #heart-container {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .heart-particle {
+            position: absolute;
+            width: 24px; height: 24px;
+            opacity: 0;
+            animation: floatUp 6s ease-out infinite;
+        }
+
+        .heart-particle::before {
+            content: '';
+            position: absolute;
+            width: 6px; height: 6px;
+            background-color: var(--accent-color);
+            box-shadow: 
+                6px -6px 0 var(--accent-color), 18px -6px 0 var(--accent-color),
+                0px 0px 0 var(--accent-color), 6px 0px 0 var(--accent-color), 12px 0px 0 var(--accent-color), 18px 0px 0 var(--accent-color), 24px 0px 0 var(--accent-color),
+                0px 6px 0 var(--accent-color), 6px 6px 0 var(--accent-color), 12px 6px 0 var(--accent-color), 18px 6px 0 var(--accent-color), 24px 6px 0 var(--accent-color),
+                6px 12px 0 var(--accent-color), 12px 12px 0 var(--accent-color), 18px 12px 0 var(--accent-color),
+                12px 18px 0 var(--accent-color);
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translateY(110vh) scale(0.6); }
+            10% { opacity: 1; transform: translateY(100vh) scale(1); }
+            80% { opacity: 1; transform: translateY(-10vh) scale(1); }
+            100% { opacity: 0; transform: translateY(-20vh) scale(0.6); }
+        }
+
+        /* ESCENAS */
+        .scene {
+            display: none;
+            width: 100%; height: 100%;
+            padding: 30px;
+            box-sizing: border-box;
+            text-align: center;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 1s forwards;
+            position: relative;
+            z-index: 10;
+        }
+
+        .active { display: flex; }
+
+        h1, p { font-size: 11px; line-height: 1.6; color: #333; margin: 15px 0; }
+        
+        .envelope {
+            width: 150px; height: 100px;
+            background: #fff;
+            border: 4px solid #000;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #bbb;
+        }
+        .bow {
+            width: 30px; height: 30px;
+            background: var(--accent-color);
+            position: absolute; top: -15px; left: 60px;
+            border: 3px solid #000;
+        }
+
+        .album-img {
+            width: 240px; height: 180px;
+            border: 6px solid #fff;
+            box-shadow: 0 4px 0 #bbb;
+            margin-bottom: 15px;
+            object-fit: cover;
+        }
+
+        /* CONTADOR E INFINITO GRANDE */
+        .pixel-infinity {
+            font-size: 80px; /* Tamaño aumentado */
+            color: var(--infinity-color);
+            margin-bottom: 15px;
+            line-height: 1;
+        }
+
+        #detailed-counter { 
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+            width: 100%;
+        }
+        .counter-unit {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid #333;
+            padding: 10px 5px;
+            display: flex;
+            flex-direction: column;
+        }
+        .unit-value { font-size: 14px; color: var(--accent-color); margin-bottom: 5px; }
+        .unit-label { font-size: 8px; color: #333; }
+
+        /* FINAL */
+        .sunset-bg {
+            background: linear-gradient(#ff7e5f, #feb47b);
+            color: white;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        .handwritten {
+            font-family: 'Handlee', cursive;
+            font-size: 45px;
+            color: #d00000;
+            opacity: 0;
+            margin-bottom: 20px;
+            animation: writeFadeIn 2s 1s forwards;
+        }
+
+        /* CORAZÓN FINAL MÁS GRANDE */
+        .final-heart {
+            width: 30px; height: 30px;
+            position: relative;
+            display: inline-block;
+            transform: scale(2.5); /* Tamaño aumentado */
+            margin-top: 40px;
+            opacity: 0;
+            animation: writeFadeIn 2s 1.5s forwards;
+        }
+        .final-heart::before {
+            content: '';
+            position: absolute;
+            width: 6px; height: 6px;
+            background-color: #d00000;
+            box-shadow: 
+                6px -6px 0 #d00000, 18px -6px 0 #d00000,
+                0px 0px 0 #d00000, 6px 0px 0 #d00000, 12px 0px 0 #d00000, 18px 0px 0 #d00000, 24px 0px 0 #d00000,
+                0px 6px 0 #d00000, 6px 6px 0 #d00000, 12px 6px 0 #d00000, 18px 6px 0 #d00000, 24px 6px 0 #d00000,
+                6px 12px 0 #d00000, 12px 12px 0 #d00000, 18px 12px 0 #d00000,
+                12px 18px 0 #d00000;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes writeFadeIn { 
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-next {
+            margin-top: 15px;
+            padding: 12px;
+            background: #333;
+            color: #fff;
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            border: none;
+            cursor: pointer;
+            border-bottom: 4px solid #000;
+        }
+    </style>
+</head>
+<body>
+
+<audio id="musica-romantica" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<div id="canvas">
+    <div id="heart-container"></div>
+
+    <div class="scene active" id="s1">
+        <div class="envelope" onclick="iniciarRegalo()">
+            <div class="bow"></div>
+        </div>
+        <p>Toca para abrir...</p>
+    </div>
+
+    <div class="scene" id="s2">
+        <div style="background: white; padding: 25px; border: 4px solid #000;">
+            <p id="text-fold">Felices 3 meses mi amor ...</p>
+            <button class="btn-next" id="unfold-btn" onclick="unfold()">Desdoblar</button>
+            <p id="extra-text" style="display:none; margin-top:15px; border-top: 2px dashed #ccc; padding-top:15px;">
+                aunque puede parecer una fecha sencilla, para mí significa mucho más de lo que marca el calendario.
+            </p>
+        </div>
+        <button class="btn-next" id="btn-to-3" style="display:none;" onclick="nextScene(2)">Siguiente</button>
+    </div>
+
+    <div class="scene" id="s3">
+        <img src="imagen1.jpg" class="album-img">
+        <p>"Porque la verdad es que lo nuestro no empezó ese día."</p>
+        <button class="btn-next" onclick="nextScene(3)">Siguiente</button>
+    </div>
+
+    <div class="scene" id="s4">
+        <img src="imagen2.jpg" class="album-img">
+        <p>"Empezó mucho antes, en cada conversación..."</p>
+        <button class="btn-next" onclick="nextScene(4)">Siguiente</button>
+    </div>
+
+    <div class="scene" id="s5">
+        <img src="imagen3.jpg" class="album-img">
+        <p>"en cada vez que sin darnos cuenta ya nos estábamos eligiendo."</p>
+        <button class="btn-next" onclick="nextScene(5)">Continuar</button>
+    </div>
+
+    <div class="scene" id="s6">
+        <p>"Esa fecha no es el inicio de lo que sentimos, es el día en que decidimos ponerle nombre a algo que ya existía..."</p>
+        <button class="btn-next" onclick="nextScene(6)">Ver contador</button>
+    </div>
+
+    <div class="scene" id="s7">
+        <div class="pixel-infinity">∞</div>
+        <div id="detailed-counter">
+            <div class="counter-unit"><span class="unit-value" id="days-val">0</span><span class="unit-label">DÍAS</span></div>
+            <div class="counter-unit"><span class="unit-value" id="hours-val">0</span><span class="unit-label">HORAS</span></div>
+            <div class="counter-unit"><span class="unit-value" id="minutes-val">0</span><span class="unit-label">MINS</span></div>
+            <div class="counter-unit"><span class="unit-value" id="seconds-val">0</span><span class="unit-label">SEGS</span></div>
+        </div>
+        <button class="btn-next" onclick="nextScene(7)">Finalmente...</button>
+    </div>
+
+    <div class="scene sunset-bg" id="s8">
+        <p>"Y si algo tengo claro, es que esto apenas empieza."</p>
+        <div class="handwritten">Te amo</div>
+        <div class="final-heart"></div>
+    </div>
+</div>
+
+<script>
+    // Función especial para arrancar música y cambiar escena al inicio
+    function iniciarRegalo() {
+        const audio = document.getElementById('musica-romantica');
+        audio.play().catch(e => console.log("Audio bloqueado temporalmente"));
+        nextScene(1);
+    }
+
+    function nextScene(current) {
+        document.getElementById('s' + current).classList.remove('active');
+        document.getElementById('s' + (current + 1)).classList.add('active');
+        if(current + 1 === 7) startDetailedCounter();
+    }
+
+    function unfold() {
+        document.getElementById('extra-text').style.display = 'block';
+        document.getElementById('unfold-btn').style.display = 'none';
+        document.getElementById('btn-to-3').style.display = 'inline-block';
+    }
+
+    function startDetailedCounter() {
+        const startDate = new Date("2026-01-01T20:00:00"); 
+        function update() {
+            const now = new Date();
+            const diff = now - startDate;
+            document.getElementById('days-val').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('hours-val').innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            document.getElementById('minutes-val').innerText = Math.floor((diff / (1000 * 60)) % 60);
+            document.getElementById('seconds-val').innerText = Math.floor((diff / 1000) % 60);
+        }
+        setInterval(update, 1000);
+        update();
+    }
+
+    function createHeart() {
+        const container = document.getElementById('heart-container');
+        const heart = document.createElement('div');
+        heart.classList.add('heart-particle');
+        heart.style.left = Math.random() * 90 + 'vw';
+        heart.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(heart);
+        setTimeout(() => heart.remove(), 11000);
+    }
+    setInterval(createHeart, 600);
+</script>
+
+</body>
+</html>
